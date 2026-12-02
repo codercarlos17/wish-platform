@@ -192,7 +192,7 @@ app.get('/example/:id', (req, res) => {
   if (!inList(templates, id)) return res.status(404).render('not-found');
   const template = templates[id];
   const wish = {
-    recipientName: 'Amina',
+    recipientName: 'Precious',
     senderName: 'Carlos',
     message: template.sampleMessage,
     bgColor: template.colors.bg,
