@@ -100,14 +100,6 @@ body::before {
 .pad::before { background: color-mix(in srgb, var(--a1) 55%, white); transform: rotate(-2deg) translate(-5px, 8px); }
 .pad::after  { background: color-mix(in srgb, var(--a2) 55%, white); transform: rotate(1.8deg) translate(6px, 12px); }
 
-.site-credit {
-  position: relative; z-index: 1;
-  margin: -30px 0 24px; padding: 0 16px;
-  text-align: center; font-family: var(--font-ui); font-size: 0.78rem;
-}
-.site-credit a { color: var(--text); opacity: 0.7; text-decoration: none; }
-.site-credit a:hover, .site-credit a:focus-visible { opacity: 1; text-decoration: underline; text-underline-offset: 3px; }
-
 .sheet {
   position: relative;
   border-radius: 30px;
@@ -185,6 +177,29 @@ body::before {
 .icon-flower .c-accent { fill: var(--a3); }
 .icon-flower .c-stem { stroke: color-mix(in srgb, #3f8f55 75%, var(--bg)); }
 .icon-flower .c-leaf { fill: color-mix(in srgb, #3f8f55 75%, var(--bg)); }
+/* Christmas tree */
+.icon-tree .c-trunk { fill: color-mix(in srgb, #7a4a2b 80%, var(--bg)); }
+.icon-tree .c-main { fill: color-mix(in srgb, #2f8f4e 85%, var(--bg)); }
+.icon-tree .c-leaf { fill: color-mix(in srgb, #237a41 85%, var(--bg)); opacity: 0.0; }
+.icon-tree .c-accent { fill: var(--a3); }
+.icon-tree .c-orb1 { fill: var(--text); }
+.icon-tree .c-orb2 { fill: var(--a3); }
+/* New Year burst */
+.icon-burst .c-string { stroke: var(--a2); }
+.icon-burst .c-main { fill: var(--text); }
+.icon-burst .c-accent { fill: var(--a3); }
+/* Eid crescent */
+.icon-crescent .c-main { fill: var(--text); }
+.icon-crescent .c-accent { fill: var(--a3); }
+/* Wedding rings */
+.icon-rings .c-ring1 { stroke: var(--a3); }
+.icon-rings .c-ring2 { stroke: color-mix(in srgb, var(--a3) 60%, var(--text)); }
+.icon-rings .c-gem { fill: var(--a2); }
+.icon-rings .c-shine { stroke: rgba(255, 255, 255, 0.85); }
+/* Envelope (forgive me) */
+.icon-envelope .c-main { fill: var(--a1); }
+.icon-envelope .c-base { stroke: color-mix(in srgb, var(--text) 45%, transparent); }
+.icon-envelope .c-accent { fill: var(--a2); }
 @keyframes bob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-8px) rotate(2deg); } }
 
 .cover-small {
@@ -355,13 +370,10 @@ body::before {
 .from-name { display: inline-block; font-size: clamp(2.3rem, 11vw, 3.2rem); line-height: 1.2; padding: 0 4px 6px; max-width: 100%; }
 .from-heart { display: block; width: 26px; height: 26px; margin: 2px auto 0; fill: var(--a1); animation: beat 1.6s ease-in-out infinite; }
 
-.make-own { margin: 30px 0 0; text-align: center; font-family: var(--font-ui); font-weight: 700; font-size: 0.82rem; }
-.make-own a { color: inherit; opacity: 0.65; text-decoration: underline dotted; text-underline-offset: 4px; }
-.make-own a:hover { opacity: 1; }
 
 
 /* Garland styles for the other occasions: little shapes hang on the string. */
-.garland.deco-hearts span:nth-child(n), .garland.deco-stars span:nth-child(n), .garland.deco-flowers span:nth-child(n) {
+.garland:not(.deco-bunting) span:nth-child(n) {
   clip-path: none; background: none; animation-name: sway; height: 30px; margin-top: 4px;
   display: flex; align-items: flex-start; justify-content: center;
 }
@@ -378,6 +390,19 @@ body::before {
 .confetti.heart, .piece.heart { --mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'/%3E%3C/svg%3E"); }
 .confetti.spark, .piece.spark { --mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0C13 8 16 11 24 12 16 13 13 16 12 24 11 16 8 13 0 12 8 11 11 8 12 0Z'/%3E%3C/svg%3E"); }
 .confetti.petal, .piece.petal { width: calc(var(--s) * 1.3); height: calc(var(--s) * 1.3); border-radius: 50% 0 50% 0; }
+
+/* More confetti shapes: snowflake, crescent, ring. */
+.confetti.snow, .piece.snow, .confetti.crescent, .piece.crescent {
+  width: calc(var(--s) * 1.9); height: calc(var(--s) * 1.9); border-radius: 0;
+  -webkit-mask: var(--mask) center / contain no-repeat; mask: var(--mask) center / contain no-repeat;
+}
+.confetti.snow, .piece.snow { --mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg id='a'%3E%3Crect x='11' y='1' width='2.6' height='22' rx='1.3'/%3E%3C/g%3E%3Cuse href='%23a' transform='rotate(60 12 12)'/%3E%3Cuse href='%23a' transform='rotate(120 12 12)'/%3E%3C/svg%3E"); }
+.confetti.crescent, .piece.crescent { --mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15.5 2.5a10 10 0 1 0 6 16.2 8.2 8.2 0 0 1-6-16.2z'/%3E%3C/svg%3E"); }
+.confetti.ring, .piece.ring { width: calc(var(--s) * 1.5); height: calc(var(--s) * 1.5); border-radius: 50%; background: none; border: 2px solid var(--c); }
+
+/* Soft mood (forgive me and other gentle wishes): quieter, slower, no burst. */
+body[data-mood='soft'] .confetti { opacity: 0.55; }
+body[data-mood='soft'] .garland { opacity: 0.8; }
 
 /* ---------- Music button ---------- */
 .music-btn {
@@ -445,3 +470,21 @@ body::before {
   .sky, .burst { display: none; }
   .music-btn.playing::after { display: none; }
 }
+
+/* ---------- Brand footer ---------- */
+.brand { margin: 34px 0 0; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.brand-badge {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 8px 16px 8px 10px; border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  color: var(--text); text-decoration: none;
+  font-family: var(--font-ui); line-height: 1.15;
+  transition: background 0.2s ease;
+}
+.brand-badge:hover { background: color-mix(in srgb, var(--text) 14%, transparent); }
+.brand-badge img { display: block; border-radius: 8px; }
+.brand-text { display: flex; flex-direction: column; text-align: left; }
+.brand-line { font-weight: 800; font-size: 0.8rem; }
+.brand-by { font-weight: 700; font-size: 0.7rem; opacity: 0.65; letter-spacing: 0.08em; }
+.brand-cta { font-family: var(--font-ui); font-weight: 700; font-size: 0.8rem; color: var(--text); opacity: 0.7; text-decoration: underline dotted; text-underline-offset: 4px; }
+.brand-cta:hover { opacity: 1; }

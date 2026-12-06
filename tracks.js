@@ -5,7 +5,7 @@
   receives against THIS list (never a file path from the browser), so nobody
   can make a wish play some other file.
 
-  The four files in public/music/ were synthesized for this project (no
+  The files in public/music/ were synthesized for this project (no
   recordings, no samples), so there is nothing to license. Only "Happy
   Birthday" is an existing tune: its melody is very old and generally treated
   as public domain, and this recording of it is original.
@@ -20,4 +20,6 @@ module.exports = {
   love:      { name: 'Soft Love (music box)',      file: '/music/love.mp3' },
   celebrate: { name: 'Celebrate (marimba)',        file: '/music/celebrate.mp3' },
   grateful:  { name: 'Grateful (soft keys)',       file: '/music/grateful.mp3' },
+  festive:   { name: 'Festive (bells)',            file: '/music/festive.mp3' },
+  calm:      { name: 'Calm (soft keys)',           file: '/music/calm.mp3' },
 };

@@ -57,6 +57,7 @@ async function loadTemplate() {
 
 function applyTemplate() {
   document.title = template.name + ' wish';
+  if (template.group) document.querySelector('.back').href = '/' + template.group; // back to this occasion's door
   $('formTitle').textContent = template.emoji + ' ' + template.name + ' wish';
   $('formTagline').textContent = template.tagline;
   $('formTagline').hidden = false;

@@ -95,3 +95,38 @@ body {
 [hidden] { display: none !important; }
 
 @media (prefers-reduced-motion: reduce) { .card { transition: none; } }
+
+/* ===== Doors, door pages and the holiday banner ===== */
+.back-link { display: inline-block; margin-top: 12px; font-weight: 800; font-size: 0.9rem; color: #8b3c7a; text-decoration: none; }
+.back-link:hover { text-decoration: underline; }
+.is-group .steps { display: none; }
+
+.door .door-list { font-size: 0.82rem; opacity: 0.7; margin: -6px 0 16px; line-height: 1.4; }
+
+/* The banner: a festive band that appears only during a season (see seasons.js). */
+.season {
+  position: relative; overflow: hidden; margin: 0 0 26px; padding: 30px 22px; text-align: center;
+  border-radius: 26px; color: var(--on, #fff);
+  background: linear-gradient(120deg, var(--from), var(--to));
+  box-shadow: 0 20px 36px -20px rgba(20, 10, 30, 0.65);
+}
+.season-body { position: relative; z-index: 1; }
+.season h2 { margin: 0 0 6px; font-family: 'Dancing Script', 'Segoe Script', cursive; font-weight: 700; font-size: clamp(2.2rem, 8vw, 3.4rem); line-height: 1.1; }
+.season p { max-width: 520px; margin: 0 auto 16px; font-weight: 700; line-height: 1.5; opacity: 0.92; }
+.season-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; }
+.season-cta { padding: 0.7rem 1.5rem; border-radius: 999px; font-weight: 800; text-decoration: none; background: #fff; color: var(--from); box-shadow: 0 4px 0 rgba(0, 0, 0, 0.22); }
+.season-cta:hover { transform: translateY(-2px); }
+.season-more { color: inherit; font-weight: 800; font-size: 0.9rem; text-decoration: underline; text-underline-offset: 4px; }
+.season-cta:focus-visible, .season-more:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+/* Falling snow / twinkling sparkles inside the banner only. */
+.season-fx { position: absolute; inset: 0; pointer-events: none; }
+.season-fx .piece { position: absolute; left: var(--x); top: -12px; width: var(--s); height: var(--s); }
+.season-fx.snow .piece { border-radius: 50%; background: rgba(255, 255, 255, 0.7); animation: snowfall var(--dur) linear var(--delay) infinite; }
+.season-fx.sparkle .piece { top: calc(var(--s) * 9); border-radius: 50%; background: #ffe08a; box-shadow: 0 0 8px 2px rgba(255, 224, 138, 0.7); animation: twinkle2 calc(var(--dur) / 3) ease-in-out var(--delay) infinite; }
+.season-fx.sparkle .piece:nth-child(3n) { top: 28%; }
+.season-fx.sparkle .piece:nth-child(3n + 1) { top: 62%; }
+.season-fx.sparkle .piece:nth-child(5n) { top: 84%; }
+@keyframes snowfall { from { transform: translate(0, 0); } to { transform: translate(var(--sway), 420px); } }
+@keyframes twinkle2 { 0%, 100% { opacity: 0.15; transform: scale(0.6); } 50% { opacity: 1; transform: scale(1.3); } }
+@media (prefers-reduced-motion: reduce) { .season-fx { display: none; } }

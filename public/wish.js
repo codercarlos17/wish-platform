@@ -15,8 +15,13 @@
     bunting: ['', '', 'dot'],
     hearts:  ['heart', 'heart', 'heart', 'dot'],
     stars:   ['spark', 'spark', 'dot'],
-    flowers: ['petal', 'petal', 'dot']
+    flowers: ['petal', 'petal', 'dot'],
+    snow:    ['snow', 'snow', 'dot'],
+    crescents: ['crescent', 'spark', 'dot'],
+    rings:   ['ring', 'heart', 'dot']
   };
+  // 'soft' wishes (like "Forgive me") get fewer, slower pieces and no burst.
+  var soft = document.body.dataset.mood === 'soft';
   var shapes = SHAPES[document.body.dataset.decoration] || SHAPES.bunting;
 
   function rand(min, max) { return min + Math.random() * (max - min); }
@@ -26,8 +31,8 @@
   // ----- 1. Ambient confetti -----
   var sky = document.getElementById('sky');
   if (sky && !reduceMotion) {
-    for (var i = 0; i < 26; i++) {
-      var dur = rand(14, 30);
+    for (var i = 0; i < (soft ? 14 : 26); i++) {
+      var dur = soft ? rand(26, 42) : rand(14, 30);
       var el = document.createElement('span');
       el.className = 'confetti' + shapeClass();
       el.style.cssText =
@@ -166,7 +171,7 @@
       // starts from a tap, so this must not wait for the animation to finish.
       startMusic();
       if (reduceMotion) return showSurprise();
-      burst(openBtn);
+      if (!soft) burst(openBtn); // no confetti explosion for gentle wishes
       cover.classList.add('closing');
       setTimeout(showSurprise, 450);
     });

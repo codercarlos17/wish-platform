@@ -1,25 +1,3 @@
-/*
-  SERVER
-
-  Pages:
-    /                    home page: choose an occasion          (public/index.html)
-    /create/:id          the builder for one occasion           (public/create.html)
-    /wish/:slug          the page the recipient opens           (views/wish.ejs)
-
-  Request flow when someone creates a wish:
-    browser fills the form and picks files
-      -> JavaScript sends it as multipart/form-data to POST /api/wishes
-      -> multer saves the uploaded files into /uploads and puts the text
-         fields in req.body and the files in req.files
-      -> we validate everything, save a wish with store.js
-      -> we reply with JSON: { url: "/wish/abc12345" }
-
-  When someone opens a link:
-    browser GETs /wish/abc12345
-      -> we look the wish up by its slug
-      -> we render views/wish.ejs with that data (or a 404 page)
-*/
-
 const express = require('express');
 const multer = require('multer');
 const path = require('path');
@@ -28,6 +6,8 @@ const crypto = require('crypto');
 const { createWish, getWishBySlug, addRequest } = require('./store');
 const templates = require('./templates');
 const tracks = require('./tracks');
+const groups = require('./groups');
+const { findSeason } = require('./currentSeason');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -83,6 +63,26 @@ function inList(list, id) {
   return typeof id === 'string' && Object.hasOwn(list, id);
 }
 
+// Look at the first bytes of a saved file and check they match what the
+// browser claimed. Every real JPEG starts FF D8 FF, every PNG starts 89 'PNG', etc.
+function looksLikeRealMedia(filePath, mimetype) {
+  const head = Buffer.alloc(12);
+  const fd = fs.openSync(filePath, 'r');
+  try { fs.readSync(fd, head, 0, 12, 0); } finally { fs.closeSync(fd); }
+  const text = (from, to) => head.toString('latin1', from, to); // bytes as letters
+
+  switch (mimetype) {
+    case 'image/jpeg': return head[0] === 0xff && head[1] === 0xd8 && head[2] === 0xff;
+    case 'image/png':  return head.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+    case 'image/gif':  return text(0, 4) === 'GIF8';
+    case 'image/webp': return text(0, 4) === 'RIFF' && text(8, 12) === 'WEBP';
+    case 'video/webm': return head[0] === 0x1a && head[1] === 0x45 && head[2] === 0xdf && head[3] === 0xa3;
+    case 'video/mp4':
+    case 'video/quicktime': return ['ftyp', 'moov', 'mdat', 'wide'].includes(text(4, 8));
+    default: return false;
+  }
+}
+
 // A tiny "slow down" guard for the request box: at most 5 notes per hour
 // per visitor. (Kept in memory, so it resets when the server restarts.)
 const requestLog = new Map();
@@ -102,9 +102,10 @@ app.set('views', path.join(__dirname, 'views'));
 // Files in /public (the home page, builder page, CSS, JS, fonts, music) are served as they are.
 app.use(express.static(path.join(__dirname, 'public')));
 // Uploaded photos and videos are served from /uploads/<file>.
-app.use('/uploads', express.static(UPLOAD_DIR));
-//It's middleware again: it adds a header telling search engines "don't list this", then next() passes the request on to express.static.
+// This middleware must come BEFORE express.static: it adds a header telling search
+// engines "don't list this", then next() passes the request on to express.static.
 app.use('/uploads', (req, res, next) => { res.set('X-Robots-Tag', 'noindex'); next(); });
+app.use('/uploads', express.static(UPLOAD_DIR));
 
 // ---------- Routes ----------
 
@@ -118,6 +119,7 @@ app.post('/api/wishes', upload.array('media', MAX_FILES), (req, res) => {
   const textColor = req.body.textColor;
   const templateId = req.body.templateId;
   const track = req.body.track || ''; // '' means "no music"
+  const badFile = (req.files || []).some((f) => !looksLikeRealMedia(f.path, f.mimetype));
 
   // Validate. If something is wrong we delete the files multer already saved,
   // otherwise rejected requests would leave junk on disk.
@@ -127,7 +129,8 @@ app.post('/api/wishes', upload.array('media', MAX_FILES), (req, res) => {
     (!recipientName && 'Please enter the recipient name.') ||
     (!message && 'Please write a message.') ||
     (!HEX_COLOR.test(bgColor) && 'Invalid background color.') ||
-    (!HEX_COLOR.test(textColor) && 'Invalid text color.');
+    (!HEX_COLOR.test(textColor) && 'Invalid text color.') ||
+    (badFile && 'Some uploaded files are not valid media.');
 
   if (problem) {
     (req.files || []).forEach((f) => fs.unlink(f.path, () => {}));
@@ -164,6 +167,18 @@ app.get('/api/tracks', (req, res) => {
   res.json(list);
 });
 
+// The "doors" on the home page (celebrations, holidays, heartfelt).
+app.get('/api/groups', (req, res) => {
+  const list = Object.keys(groups).map((id) => ({ id, ...groups[id] }));
+  res.json(list);
+});
+
+// Today's holiday look for the home page (or null). ?season=christmas previews one.
+app.get('/api/season', (req, res) => {
+  const preview = typeof req.query.season === 'string' ? req.query.season : '';
+  res.json(findSeason(new Date(), preview));
+});
+
 // The builder for one occasion. The page itself is the same file for every
 // occasion; builder.js reads the id from the address and loads that template.
 app.get('/create/:id', (req, res) => {
@@ -192,7 +207,7 @@ app.get('/example/:id', (req, res) => {
   if (!inList(templates, id)) return res.status(404).render('not-found');
   const template = templates[id];
   const wish = {
-    recipientName: 'Precious',
+    recipientName: 'Amina',
     senderName: 'Carlos',
     message: template.sampleMessage,
     bgColor: template.colors.bg,
@@ -201,6 +216,26 @@ app.get('/example/:id', (req, res) => {
   };
   const trackFile = inList(tracks, template.music) ? tracks[template.music].file : null;
   res.render('wish', { wish, templateId: id, template, trackFile, isExample: true });
+});
+
+// A door page, e.g. /holidays. It is the same home page file; chooser.js reads the
+// address and shows only that door's occasions. We swap the title and description
+// here (on the server) so Google and WhatsApp see the right text for each door.
+const SITE = 'https://wish-platform.onrender.com';
+const INDEX_HTML = fs.readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf8');
+app.get('/:group', (req, res, next) => {
+  const id = req.params.group;
+  if (!inList(groups, id)) return next(); // not a door: carry on (ends as a 404)
+  const g = groups[id];
+  const title = g.title + ' | Wish Platform';
+  const html = INDEX_HTML
+    .replace(/<title>.*?<\/title>/, '<title>' + title + '</title>')
+    .replace(/(<meta name="description" content=")[^"]*(")/, '$1' + g.description + '$2')
+    .replace(/(<link rel="canonical" href=")[^"]*(")/, '$1' + SITE + '/' + id + '$2')
+    .replace(/(<meta property="og:url" content=")[^"]*(")/, '$1' + SITE + '/' + id + '$2')
+    .replace(/(<meta property="og:title" content=")[^"]*(")/, '$1' + title + '$2')
+    .replace(/(<meta property="og:description" content=")[^"]*(")/, '$1' + g.description + '$2');
+  res.type('html').send(html);
 });
 
 // The page the recipient opens.
@@ -217,13 +252,14 @@ app.get('/wish/:slug', (req, res) => {
   res.render('wish', { wish, templateId, template, trackFile, isExample: false });
 });
 
-// ---------- Error handling ----------
-// Express calls this when something above throws or calls next(error),
-// including multer errors (file too large, too many files, wrong type).
+// Practice route from Lesson 1.
 app.get('/api/hello', (req, res) => {
   res.json({ message: 'Hello, world!', time: new Date().toISOString() });
 });
 
+// ---------- Error handling ----------
+// Express calls this when something above throws or calls next(error),
+// including multer errors (file too large, too many files, wrong type).
 app.use((err, req, res, next) => {
   if (err instanceof multer.MulterError) {
     const messages = {

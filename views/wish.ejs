@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <meta name="robots" content="noindex, nofollow">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>A surprise for <%= wish.recipientName %></title>
@@ -19,7 +20,6 @@
   <script>document.documentElement.className += ' js';</script>
   <link rel="stylesheet" href="/fonts.css">
   <link rel="stylesheet" href="/wish.css">
-  <meta name="robots" content="noindex, nofollow">
 </head>
 <%#
   EJS comment (never sent to the browser).
@@ -33,12 +33,15 @@
   page (the accents) is calculated in wish.css from these two, so ANY
   colors the sender picks still look designed.
 %>
-<body class="<%= isExample ? 'is-example' : '' %>" data-theme="<%= templateId %>" data-decoration="<%= template.decoration %>" style="--bg: <%= wish.bgColor %>; --text: <%= wish.textColor %>;">
+<body class="<%= isExample ? 'is-example' : '' %>" data-theme="<%= templateId %>" data-decoration="<%= template.decoration %>" data-mood="<%= template.mood %>" style="--bg: <%= wish.bgColor %>; --text: <%= wish.textColor %>;">
 
   <!-- Reusable little shapes. <use href="#sparkle"> draws one anywhere. -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
     <symbol id="sparkle" viewBox="0 0 24 24"><path d="M12 0C13 8 16 11 24 12 16 13 13 16 12 24 11 16 8 13 0 12 8 11 11 8 12 0Z"/></symbol>
     <symbol id="flower" viewBox="0 0 24 24"><circle cx="12" cy="5.6" r="4.3"/><circle cx="18.3" cy="10.2" r="4.3"/><circle cx="15.9" cy="17.6" r="4.3"/><circle cx="8.1" cy="17.6" r="4.3"/><circle cx="5.7" cy="10.2" r="4.3"/><circle cx="12" cy="12" r="3.2" style="fill:var(--a3)"/></symbol>
+    <symbol id="snow" viewBox="0 0 24 24"><rect x="11" y="1" width="2.6" height="22" rx="1.3"/><rect x="11" y="1" width="2.6" height="22" rx="1.3" transform="rotate(60 12 12)"/><rect x="11" y="1" width="2.6" height="22" rx="1.3" transform="rotate(120 12 12)"/></symbol>
+    <symbol id="crescent" viewBox="0 0 24 24"><path d="M15.5 2.5a10 10 0 1 0 6 16.2 8.2 8.2 0 0 1-6-16.2z"/></symbol>
+    <symbol id="ring" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 3a8 8 0 1 0 0 16 8 8 0 0 0 0-16zm0 3.2a4.8 4.8 0 1 1 0 9.6 4.8 4.8 0 0 1 0-9.6z" transform="translate(0 2)"/></symbol>
     <symbol id="heart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></symbol>
   </svg>
 
@@ -52,7 +55,7 @@
       <!-- The garland along the top edge. Its style comes from the occasion:
            bunting = party flags, hearts, stars, flowers (see wish.css). -->
       <div class="garland deco-<%= template.decoration %>" aria-hidden="true">
-        <% var shape = { bunting: '', hearts: 'heart', stars: 'sparkle', flowers: 'flower' }[template.decoration]; %>
+        <% var shape = { bunting: '', hearts: 'heart', stars: 'sparkle', flowers: 'flower', snow: 'snow', crescents: 'crescent', rings: 'ring' }[template.decoration]; %>
         <% for (var f = 0; f < 12; f++) { %><span><% if (shape) { %><svg><use href="#<%= shape %>"/></svg><% } %></span><% } %>
       </div>
 
@@ -87,6 +90,36 @@
               <circle class="c-petal2" cx="45" cy="70" r="17"/>
               <circle class="c-petal" cx="36" cy="43" r="17"/>
               <circle class="c-accent" cx="60" cy="50" r="15"/>
+            <% } else if (template.icon === 'tree') { %>
+              <rect class="c-trunk" x="53" y="92" width="14" height="16" rx="3"/>
+              <path class="c-main" d="M60 14L88 50H74l22 30H24l22-30H32z"/>
+              <path class="c-leaf" d="M60 44L96 88H24z" transform="translate(0 8)"/>
+              <path class="c-accent" d="M60 4l3.2 7 7.4.9-5.5 5 1.5 7.4-6.6-3.7-6.6 3.7 1.5-7.4-5.5-5 7.4-.9z"/>
+              <circle class="c-orb1" cx="50" cy="60" r="4.5"/>
+              <circle class="c-orb2" cx="70" cy="76" r="4.5"/>
+              <circle class="c-orb1" cx="44" cy="88" r="4.5"/>
+              <circle class="c-orb2" cx="78" cy="100" r="4.5" transform="translate(0 -8)"/>
+            <% } else if (template.icon === 'burst') { %>
+              <g class="c-string" fill="none" stroke-width="5" stroke-linecap="round">
+                <path d="M60 14v18M60 88v18M14 60h18M88 60h18M27 27l13 13M80 80l13 13M93 27L80 40M40 80L27 93"/>
+              </g>
+              <circle class="c-main" cx="60" cy="60" r="15"/>
+              <circle class="c-accent" cx="60" cy="60" r="7"/>
+              <circle class="c-accent" cx="60" cy="12" r="4"/><circle class="c-accent" cx="108" cy="60" r="4"/>
+              <circle class="c-accent" cx="60" cy="108" r="4"/><circle class="c-accent" cx="12" cy="60" r="4"/>
+            <% } else if (template.icon === 'crescent') { %>
+              <defs><mask id="moonCut"><rect width="120" height="120" fill="#fff"/><circle cx="76" cy="52" r="34" fill="#000"/></mask></defs>
+              <circle class="c-main" cx="56" cy="62" r="42" mask="url(#moonCut)"/>
+              <path class="c-accent" d="M88 36l4.2 9.4 10.2 1.2-7.6 6.9 2.1 10.1-8.9-5.1-8.9 5.1 2.1-10.1-7.6-6.9 10.2-1.2z"/>
+            <% } else if (template.icon === 'rings') { %>
+              <circle class="c-ring1" cx="44" cy="74" r="26" fill="none" stroke-width="8"/>
+              <circle class="c-ring2" cx="76" cy="74" r="26" fill="none" stroke-width="8"/>
+              <path class="c-gem" d="M44 20h16l8 12-16 16-16-16z"/>
+              <path class="c-shine" d="M40 32h24M52 20l-6 12 6 16" fill="none" stroke-width="2" stroke-linecap="round"/>
+            <% } else if (template.icon === 'envelope') { %>
+              <rect class="c-main" x="14" y="30" width="92" height="66" rx="9"/>
+              <path class="c-base" d="M14 40l46 32 46-32" fill="none" stroke-width="5" stroke-linejoin="round"/>
+              <path class="c-accent" d="M60 94C44 83 40 74 45 68c4-5 11-3 15 3 4-6 11-8 15-3 5 6 1 15-15 26z" transform="translate(0 -14) scale(1)"/>
             <% } else { %>
               <rect class="c-main" x="20" y="56" width="80" height="52" rx="8"/>
               <rect class="c-lid" x="14" y="40" width="92" height="22" rx="8"/>
@@ -159,15 +192,20 @@
           </p>
         <% } %>
 
-        <p class="make-own"><a href="/">Make a wish of your own</a></p>
+        <footer class="brand">
+  <a class="brand-badge" href="/">
+    <img src="/brand/logo.svg" alt="" width="28" height="28">
+    <span class="brand-text">
+      <span class="brand-line">Made with Wish Platform</span>
+      <span class="brand-by">by C7RLOS</span>
+    </span>
+  </a>
+  <a class="brand-cta" href="/">Make a wish of your own</a>
+</footer>
       </main>
 
     </div>
   </div>
-
-  <footer class="site-credit">
-    <a href="/" aria-label="CarlTech home">Made with care by <strong>carlTech</strong></a>
-  </footer>
 
   <%# Background music. It only STARTS after the "Open Surprise" tap: browsers
       block sound until the person has tapped something. %>

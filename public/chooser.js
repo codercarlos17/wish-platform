@@ -1,9 +1,14 @@
 /*
   HOME PAGE LOGIC
 
-  1. Ask the server for the list of occasions (GET /api/templates) and draw one
-     card for each. Add an occasion to templates.js and a card appears by itself.
-  2. The "request an occasion" box sends a short note to POST /api/requests.
+  The same page (public/index.html) is used for three views, chosen by the address:
+    /            the home page: a holiday banner (in season) + the "doors"
+    /holidays    a door page: only the occasions of that group (same for /celebrations, /heartfelt)
+
+  1. Ask the server for the data: occasions (/api/templates), doors (/api/groups)
+     and today's holiday look (/api/season).
+  2. Draw the cards. Add an occasion in templates.js and its card appears by itself.
+  3. The "request an occasion" box sends a short note to POST /api/requests.
 */
 
 const grid = document.getElementById('grid');
@@ -16,11 +21,16 @@ function el(tag, className, text) {
   return node;
 }
 
-function drawCard(template) {
+// A card wears its own colors through two CSS variables.
+function paint(card, colors) {
+  card.style.setProperty('--bg', colors.bg);
+  card.style.setProperty('--text', colors.text);
+}
+
+// ----- An occasion card (Birthday, Christmas, ...) -----
+function drawOccasion(template) {
   const card = el('article', 'card');
-  // The card wears the template's own colors.
-  card.style.setProperty('--bg', template.colors.bg);
-  card.style.setProperty('--text', template.colors.text);
+  paint(card, template.colors);
 
   const main = el('a', 'card-main');
   main.href = '/create/' + encodeURIComponent(template.id);
@@ -38,12 +48,86 @@ function drawCard(template) {
   return card;
 }
 
-async function loadTemplates() {
+// ----- A door card (Celebrations, Holidays, From the heart) -----
+function drawDoor(group, templates) {
+  const card = el('article', 'card door');
+  paint(card, group.colors);
+
+  const names = templates.filter((t) => t.group === group.id).map((t) => t.name).join(' · ');
+  const main = el('a', 'card-main');
+  main.href = '/' + encodeURIComponent(group.id);
+  main.append(
+    el('span', 'emoji', group.emoji),
+    el('h2', '', group.name),
+    el('p', '', group.tagline),
+    el('p', 'door-list', names),
+    el('span', 'go', 'See occasions')
+  );
+  card.append(main);
+  return card;
+}
+
+// ----- The holiday banner -----
+function drawSeason(season) {
+  const box = document.getElementById('season');
+  box.style.setProperty('--from', season.theme.from);
+  box.style.setProperty('--to', season.theme.to);
+  box.style.setProperty('--on', season.theme.text);
+
+  // Falling snow or twinkling sparkles, drawn inside the banner only.
+  const fx = el('div', 'season-fx ' + season.effect);
+  fx.setAttribute('aria-hidden', 'true');
+  for (let i = 0; i < 26; i++) {
+    const piece = el('span', 'piece');
+    piece.style.setProperty('--x', Math.round(Math.random() * 100) + '%');
+    piece.style.setProperty('--s', (4 + Math.random() * 7).toFixed(1) + 'px');
+    piece.style.setProperty('--dur', (6 + Math.random() * 8).toFixed(1) + 's');
+    piece.style.setProperty('--delay', '-' + (Math.random() * 12).toFixed(1) + 's');
+    piece.style.setProperty('--sway', Math.round(Math.random() * 60 - 30) + 'px');
+    fx.appendChild(piece);
+  }
+
+  const body = el('div', 'season-body');
+  const cta = el('a', 'season-cta', season.cta);
+  cta.href = '/create/' + encodeURIComponent(season.create);
+  const more = el('a', 'season-more', 'See all holiday wishes');
+  more.href = '/' + encodeURIComponent(season.door);
+  body.append(el('h2', '', season.headline), el('p', '', season.sub), el('div', 'season-actions', ''));
+  body.lastChild.append(cta, more);
+
+  box.replaceChildren(fx, body);
+  box.hidden = false;
+}
+
+async function load() {
+  // The address decides the view: "/holidays" -> ["holidays"]
+  const first = decodeURIComponent(location.pathname.split('/').filter(Boolean)[0] || '');
   try {
-    const response = await fetch('/api/templates');
-    if (!response.ok) throw new Error('bad response');
-    const templates = await response.json();
-    grid.replaceChildren(...templates.map(drawCard));
+    // location.search passes ?season=christmas along, so you can preview a season.
+    const [t, g, s] = await Promise.all([
+      fetch('/api/templates'),
+      fetch('/api/groups'),
+      fetch('/api/season' + location.search),
+    ]);
+    if (!t.ok || !g.ok) throw new Error('bad response');
+    const templates = await t.json();
+    const groups = await g.json();
+    const season = s.ok ? await s.json() : null;
+
+    const group = groups.find((x) => x.id === first);
+    if (group) {
+      // A door page: only this group's occasions.
+      document.body.classList.add('is-group');
+      document.title = group.title + ' | Wish Platform';
+      document.getElementById('pageTitle').textContent = group.name;
+      document.getElementById('pageLead').textContent = group.tagline + '. Pick one to start.';
+      document.getElementById('backLink').hidden = false;
+      grid.replaceChildren(...templates.filter((x) => x.group === group.id).map(drawOccasion));
+    } else {
+      // The home page: the banner (if it is a holiday season) and the doors.
+      if (season) drawSeason(season);
+      grid.replaceChildren(...groups.map((x) => drawDoor(x, templates)));
+    }
   } catch (err) {
     grid.replaceChildren(el('p', 'loading', 'Could not load the occasions. Please refresh the page.'));
   }
@@ -84,4 +168,4 @@ requestForm.addEventListener('submit', async (event) => {
   }
 });
 
-loadTemplates();
+load();

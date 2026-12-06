@@ -3,26 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Wish Platform: send a surprise</title>
-  <meta name="description" content="Create a personal digital wish with photos, videos, music and a private link you can send on WhatsApp.">
+  <title>Wish Platform: Create a birthday, holiday or thank-you surprise</title>
+  <meta name="description" content="Make a personal surprise card with photos, music and your own message, then share the private link on WhatsApp. Free.">
+  <link rel="canonical" href="https://wish-platform.onrender.com/">
+  <meta property="og:title" content="Wish Platform: send a surprise">
+  <meta property="og:description" content="Pick an occasion, add your photos and message, share on WhatsApp.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://wish-platform.onrender.com/">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%81%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="/fonts.css">
   <link rel="stylesheet" href="/chooser.css">
-  <title>Wish Platform: Create a birthday, anniversary or thank-you surprise</title>
-<meta name="description" content="Make a personal surprise card with photos, music and your own message, then share the private link on WhatsApp. Free.">
-<link rel="canonical" href="https://wish-platform.onrender.com/">
-<meta property="og:title" content="Wish Platform: send a surprise">
-<meta property="og:description" content="Pick an occasion, add your photos and message, share on WhatsApp.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://wish-platform.onrender.com">
 </head>
 <body>
   <main class="wrap">
 
+    <!-- Holiday banner (only in season; built by chooser.js from /api/season) -->
+    <section id="season" class="season" hidden></section>
+
     <header class="hero">
       <p class="brand">Wish Platform</p>
-      <h1>What are you celebrating?</h1>
-      <p class="lead">Pick an occasion. We set up the colors, music and message ideas.
+      <a id="backLink" class="back-link" href="/" hidden>&larr; All occasions</a>
+      <h1 id="pageTitle">What are you celebrating?</h1>
+      <p id="pageLead" class="lead">Pick an occasion. We set up the colors, music and message ideas.
         You add your words, photos and videos, then send the private link on WhatsApp.</p>
 
       <ol class="steps" aria-label="How it works">
@@ -32,17 +34,16 @@
       </ol>
     </header>
 
-    <!-- The cards are built by chooser.js from /api/templates -->
+    <!-- The cards are built by chooser.js: doors from /api/groups, occasions from /api/templates -->
     <section id="grid" class="grid" aria-live="polite">
       <p class="loading">Loading occasions...</p>
     </section>
 
     <noscript>
-      <p class="loading">Pick an occasion:
-        <a href="/create/birthday">Birthday</a> ·
-        <a href="/create/anniversary">Anniversary</a> ·
-        <a href="/create/graduation">Graduation</a> ·
-        <a href="/create/thankyou">Thank You</a></p>
+      <p class="loading">Pick a group:
+        <a href="/celebrations">Celebrations</a> ·
+        <a href="/holidays">Holidays</a> ·
+        <a href="/heartfelt">From the heart</a></p>
     </noscript>
 
     <!-- Tell us what to build next -->
@@ -50,7 +51,7 @@
       <h2>Don't see your occasion?</h2>
       <p>Tell us what you would like to celebrate, and we will think about adding it.</p>
       <form id="requestForm" class="request-form" novalidate>
-        <input type="text" id="requestText" maxlength="100" placeholder="e.g. Eid, Wedding, Mother's Day" aria-label="Occasion you would like">
+        <input type="text" id="requestText" maxlength="100" placeholder="e.g. Mother's Day, Get well soon" aria-label="Occasion you would like">
         <button type="submit">Send</button>
       </form>
       <p id="requestMsg" class="request-msg" role="status" hidden></p>
