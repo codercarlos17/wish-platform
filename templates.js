@@ -111,7 +111,7 @@ module.exports = {
     signOff: 'With love,',
     icon: 'tree',
     decoration: 'snow',
-    music: 'festive',
+    music: 'jinglebells',
   },
 
   newyear: {
@@ -132,7 +132,7 @@ module.exports = {
     signOff: 'Warm wishes,',
     icon: 'burst',
     decoration: 'stars',
-    music: 'celebrate',
+    music: 'auldlangsyne',
   },
 
   eid: {

@@ -37,7 +37,7 @@ Add a song: put an mp3 in `public/music/` and add a line in `tracks.js`.
 - Notes to the request box: 5 per hour per IP.
 
 ## Licensing
-The six music tracks were synthesized for this project (original). Only the "Happy Birthday" melody is an old traditional tune. Fonts (Dancing Script, Caveat, Nunito) are SIL OFL.
+The nine music tracks were synthesized for this project (original recordings, no samples). "Happy Birthday", "Jingle Bells", "Silent Night" and "Auld Lang Syne" use very old traditional melodies (public domain); no lyrics are used. Fonts (Dancing Script, Caveat, Nunito) are SIL OFL.
 
 ## Known limits (V1)
 - JSON-file storage and local `uploads/` folder: fine for testing, not for many users. Next: Postgres (Prisma) + cloud storage.

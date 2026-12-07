@@ -7,8 +7,9 @@
 
   The files in public/music/ were synthesized for this project (no
   recordings, no samples), so there is nothing to license. Only "Happy
-  Birthday" is an existing tune: its melody is very old and generally treated
-  as public domain, and this recording of it is original.
+  Birthday", "Jingle Bells", "Silent Night" and "Auld Lang Syne" are existing
+  tunes: their melodies are very old (1800s or earlier) and generally treated as
+  public domain, and these recordings of them are original (no lyrics are used).
 
   To use your own music later: copy an .mp3 into public/music/ and add a line
   here. Only use music you made or are licensed to use. Keep files around 1 MB
@@ -22,4 +23,7 @@ module.exports = {
   grateful:  { name: 'Grateful (soft keys)',       file: '/music/grateful.mp3' },
   festive:   { name: 'Festive (bells)',            file: '/music/festive.mp3' },
   calm:      { name: 'Calm (soft keys)',           file: '/music/calm.mp3' },
+  jinglebells:  { name: 'Jingle Bells (music box)',   file: '/music/jinglebells.mp3' },
+  silentnight:  { name: 'Silent Night (music box)',   file: '/music/silentnight.mp3' },
+  auldlangsyne: { name: 'Auld Lang Syne (New Year)',  file: '/music/auldlangsyne.mp3' },
 };
